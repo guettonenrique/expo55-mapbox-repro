@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "dev.expo.rnmapboxfirebase.repro"
+      "bundleIdentifier": "dev.expo.rnmapboxfirebase.repro",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -45,7 +48,6 @@
           }
         }
       ],
-      "@react-native-firebase/app",
       "@rnmapbox/maps"
     ],
     "experiments": {

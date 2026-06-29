@@ -25,12 +25,13 @@ The iOS build configuration uses static frameworks and explicitly keeps the Fire
           }
         }
       ],
-      "@react-native-firebase/app",
       "@rnmapbox/maps"
     ]
   }
 }
 ```
+
+The `@react-native-firebase/app` package remains installed and is included in the CocoaPods dependency graph through React Native autolinking. Its Expo config plugin is intentionally omitted so this reproduction does not require a project-specific `GoogleService-Info.plist`.
 
 ## Reproduction
 
