@@ -1,56 +1,81 @@
-# Welcome to your Expo app 👋
+# Expo SDK 55: RNMapbox and React Native Firebase iOS build reproduction
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This repository reproduces an iOS CocoaPods linkage failure when Expo SDK 55 precompiled modules, React Native Firebase, and @rnmapbox/maps are used together.
 
-## Get started
+## Environment
 
-1. Install dependencies
+- Expo `55.0.27`
+- React Native `0.83.6`
+- `@rnmapbox/maps` `10.3.1`
+- `@react-native-firebase/app` `25.1.0`
+- `expo-build-properties` `55.0.15`
+
+The iOS build configuration uses static frameworks and explicitly keeps the Firebase pod static. This is required by React Native Firebase. The relevant `app.json` configuration is:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static",
+            "forceStaticLinking": ["RNFBApp"]
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      "@rnmapbox/maps"
+    ]
+  }
+}
+```
+
+## Reproduction
+
+1. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Configure `RNMAPBOX_MAPS_DOWNLOAD_TOKEN` as an EAS environment variable.
+
+3. Run an iOS EAS build:
 
    ```bash
-   npx expo start
+   npx eas-cli build --platform ios --profile development
    ```
 
-In the output, you'll find options to open the app in a
+## Actual behavior
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+RNMapbox first changes the Mapbox pods to dynamic frameworks, as it is intended to do:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+* [RNMapbox] Changed MapboxCommon to dynamic framework
+* [RNMapbox] Changed MapboxCoreMaps to dynamic framework
+* [RNMapbox] Changed MapboxMaps to dynamic framework
+* [RNMapbox] Changed Turf to dynamic framework
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Expo's precompiled-module processing subsequently disables framework linkage for those pods. CocoaPods then fails with:
 
-### Other setup steps
+```text
+[!] The 'Pods-expo55-mapbox-repro' target has transitive dependencies that
+include statically linked binaries: (MapboxCoreMaps, MapboxCommon, and Turf)
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Expected behavior
 
-## Learn more
+Expo's precompiled-module processing should preserve RNMapbox's required dynamic framework configuration, and CocoaPods installation should succeed.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Workaround
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Disable Expo precompiled modules in the EAS environment:
 
-## Join the community
+```text
+EXPO_USE_PRECOMPILED_MODULES=0
+```
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+With precompiled modules disabled, Firebase remains statically linked while RNMapbox keeps the Mapbox dependencies dynamically linked, and the iOS build succeeds.

@@ -34,7 +34,18 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static",
+            "forceStaticLinking": ["RNFBApp"]
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      "@rnmapbox/maps"
     ],
     "experiments": {
       "typedRoutes": true,
