@@ -2,6 +2,12 @@
 
 This repository reproduces an iOS CocoaPods linkage failure when Expo SDK 55 precompiled modules, React Native Firebase, and @rnmapbox/maps are used together.
 
+## Update!
+
+Repository: [Expo/Expo](https://github.com/expo/expo)
+Upstream Issue: [#47330](https://github.com/expo/expo/issues/47330)
+Fix: Resolved via [PR #47500](https://github.com/expo/expo/pull/47500)
+
 ## Environment
 
 - Expo `55.0.27`
